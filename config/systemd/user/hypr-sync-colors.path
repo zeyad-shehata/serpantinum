@@ -1,0 +1,11 @@
+[Unit]
+Description=Watch Serpantinum theme colors for live Hyprland border updates
+StartLimitIntervalSec=0
+
+[Path]
+PathChanged=%h/.local/state/serpantinum/qs_colors.json
+Unit=hypr-sync-colors.service
+TriggerLimitIntervalSec=0
+
+[Install]
+WantedBy=default.target

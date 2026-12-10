@@ -1,0 +1,96 @@
+{
+  "general": {
+    "language": "en",
+    "time_format": "h:mm AP"
+  },
+  "bar": {
+    "time": {
+      "format": "h:mm AP"
+    },
+    "menuStyle": "button",
+    "workspacesStyle": "pills",
+    "mediaStyle": "classic",
+    "trayStyle": "default",
+    "timeStyle": "classic",
+    "weatherStyle": "default",
+    "sysmonStyle": "wave",
+    "kbStyle": "button",
+    "wifiStyle": "button",
+    "btStyle": "button",
+    "volStyle": "button",
+    "micStyle": "button",
+    "batStyle": "classic",
+    "autohide": true,
+    "autohideTimeout": 10000
+  },
+  "notifications": {
+    "defaultStyle": "default"
+  },
+  "dock": {
+    "enabled": true,
+    "position": "bottom",
+    "onTop": true,
+    "elementSize": 44,
+    "autohide": true,
+    "smartAutohide": true,
+    "showRunningIndicators": true,
+    "showRunningApps": true,
+    "visibleElements": 10,
+    "maxVisibleElements": 10,
+    "maxElements": 12,
+    "apps": [
+      {
+        "name": "Files",
+        "comment": "Access and organize files",
+        "desktop_id": "org.gnome.Nautilus.desktop",
+        "icon": "org.gnome.Nautilus"
+      },
+      {
+        "name": "kitty",
+        "comment": "Fast, feature-rich, GPU based terminal",
+        "desktop_id": "kitty.desktop",
+        "icon": "kitty"
+      }
+    ]
+  },
+  "theme": {
+    "activePreset": "Obsidian",
+    "matugen": false,
+    "colors": {
+      "base": "#000000",
+      "blue": "#ffffff",
+      "crust": "#000000",
+      "green": "#ffffff",
+      "mantle": "#050505",
+      "maroon": "#808080",
+      "mauve": "#d0d0d0",
+      "overlay0": "#5a5a5a",
+      "overlay1": "#7a7a7a",
+      "overlay2": "#9a9a9a",
+      "peach": "#cccccc",
+      "pink": "#e0e0e0",
+      "red": "#a0a0a0",
+      "sapphire": "#e0e0e0",
+      "subtext0": "#a0a0a0",
+      "subtext1": "#c0c0c0",
+      "surface0": "#1a1a1a",
+      "surface1": "#2a2a2a",
+      "surface2": "#3a3a3a",
+      "teal": "#c0c0c0",
+      "text": "#ffffff",
+      "yellow": "#ffffff"
+    },
+    "blurBackground": true,
+    "blurStyle": "blur",
+    "christmasDecorations": false
+  },
+  "wallpaperPicker": {
+    "style": "gallery"
+  },
+  "wallpaperCarousel": {
+    "enabled": false
+  },
+  "idle": {
+    "enabled": false
+  }
+}

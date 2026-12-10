@@ -1,0 +1,58 @@
+# Clean, Minimal, Ultra-Sharp Pro Prompt (Zero blocky backgrounds)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+$directory$git_branch$git_status$nodejs$python$rust$golang$dart$cmd_duration
+$character"""
+
+add_newline = true
+
+[directory]
+style = "bold #7aa2f7"
+format = "[$path]($style) "
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = "󰘬 "
+style = "bold #bb9af7"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#e0af68"
+format = "[$all_status$ahead_behind]($style) "
+
+[nodejs]
+symbol = " "
+style = "#9ece6a"
+format = "[$symbol$version]($style) "
+
+[python]
+symbol = " "
+style = "#e0af68"
+format = "[$symbol$version]($style) "
+
+[rust]
+symbol = " "
+style = "#f7768e"
+format = "[$symbol$version]($style) "
+
+[golang]
+symbol = " "
+style = "#7dcfff"
+format = "[$symbol$version]($style) "
+
+[dart]
+symbol = " "
+style = "#7dcfff"
+format = "[$symbol$version]($style) "
+
+[cmd_duration]
+min_time = 2000
+style = "dimmed #a9b1d6"
+format = "[$duration]($style)"
+
+[character]
+success_symbol = "[❯](bold #7dcfff)"
+error_symbol = "[❯](bold #f7768e)"
+vimcmd_symbol = "[❮](bold #9ece6a)"

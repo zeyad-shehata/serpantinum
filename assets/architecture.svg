@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 310" width="1120" height="310" role="img" aria-label="Serpantinum Architecture Diagram">
+  <rect width="1120" height="310" rx="18" fill="#0b0e17" stroke="#292e42" stroke-width="1.5"/>
+  <text x="560" y="36" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="700">
+    System Architecture — Serpantinum (Modified by Eng: Zeyad Shehata)
+  </text>
+
+  <!-- Layer 1: Compositor & Native C++ Plugins -->
+  <rect x="36" y="60" width="330" height="218" rx="12" fill="#131827" stroke="#7aa2f7" stroke-opacity="0.6"/>
+  <text x="201" y="88" text-anchor="middle" fill="#7dcfff" font-family="Inter, sans-serif" font-size="14" font-weight="700">Hyprland Wayland Compositor</text>
+  <rect x="56" y="104" width="290" height="44" rx="8" fill="#1a2136" stroke="#3b4261"/>
+  <text x="201" y="123" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">libhypr-snapzones.so (C++23)</text>
+  <text x="201" y="139" text-anchor="middle" fill="#9aa5ce" font-family="Inter, sans-serif" font-size="11">Zero-latency drag bridge + min-width auto-reflow</text>
+
+  <rect x="56" y="158" width="290" height="44" rx="8" fill="#1a2136" stroke="#3b4261"/>
+  <text x="201" y="177" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">libhypr-minimize.so (C++23)</text>
+  <text x="201" y="193" text-anchor="middle" fill="#9aa5ce" font-family="Inter, sans-serif" font-size="11">Native Wayland/XWayland minimize → tray</text>
+
+  <rect x="56" y="212" width="290" height="48" rx="8" fill="#1a2136" stroke="#3b4261"/>
+  <text x="201" y="232" text-anchor="middle" fill="#9ece6a" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Modular Auto-Detected Configs</text>
+  <text x="201" y="249" text-anchor="middle" fill="#9aa5ce" font-family="Inter, sans-serif" font-size="11">gpu.conf · apps.conf · switcher.conf · user.conf</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M 366 168 L 394 168" stroke="#7dcfff" stroke-width="2" fill="none"/>
+  <polygon points="394,163 404,168 394,173" fill="#7dcfff"/>
+
+  <!-- Layer 2: Quickshell & Serpantinum UI -->
+  <rect x="404" y="60" width="320" height="218" rx="12" fill="#131827" stroke="#bb9af7" stroke-opacity="0.6"/>
+  <text x="564" y="88" text-anchor="middle" fill="#bb9af7" font-family="Inter, sans-serif" font-size="14" font-weight="700">Quickshell / Qt6 Visual Shell</text>
+
+  <rect x="424" y="104" width="280" height="44" rx="8" fill="#1e1b33" stroke="#473c66"/>
+  <text x="564" y="123" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Serpantinum Shell (Upstream)</text>
+  <text x="564" y="139" text-anchor="middle" fill="#c0caf5" font-family="Inter, sans-serif" font-size="11">Bar, Dock, Launcher, Audio, Gamma, OCR, Lock</text>
+
+  <rect x="424" y="158" width="280" height="44" rx="8" fill="#1e1b33" stroke="#473c66"/>
+  <text x="564" y="177" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">snap-zones (QML Overlay &amp; Hub)</text>
+  <text x="564" y="193" text-anchor="middle" fill="#c0caf5" font-family="Inter, sans-serif" font-size="11">Top drop-dock + Full-screen 2..10 zone grid</text>
+
+  <rect x="424" y="212" width="280" height="48" rx="8" fill="#1e1b33" stroke="#473c66"/>
+  <text x="564" y="232" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ubuntu-overview (QML Switcher)</text>
+  <text x="564" y="249" text-anchor="middle" fill="#c0caf5" font-family="Inter, sans-serif" font-size="11">Super-tap live overview + Alt/Super+Tab MRU</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M 724 168 L 752 168" stroke="#bb9af7" stroke-width="2" fill="none"/>
+  <polygon points="752,163 762,168 752,173" fill="#bb9af7"/>
+
+  <!-- Layer 3: Automation, CLI & Pro Terminal -->
+  <rect x="762" y="60" width="322" height="218" rx="12" fill="#131827" stroke="#9ece6a" stroke-opacity="0.6"/>
+  <text x="923" y="88" text-anchor="middle" fill="#9ece6a" font-family="Inter, sans-serif" font-size="14" font-weight="700">CLI Suite, Sync &amp; Pro Terminal</text>
+
+  <rect x="782" y="104" width="282" height="44" rx="8" fill="#172421" stroke="#2f4d43"/>
+  <text x="923" y="123" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">serp-ctl · serp-health · serp-shortcuts</text>
+  <text x="923" y="139" text-anchor="middle" fill="#a9c9be" font-family="Inter, sans-serif" font-size="11">Doctor, updater, plugin builder &amp; EN/AR guide</text>
+
+  <rect x="782" y="158" width="282" height="44" rx="8" fill="#172421" stroke="#2f4d43"/>
+  <text x="923" y="177" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">hypr-sync-colors (systemd .path)</text>
+  <text x="923" y="193" text-anchor="middle" fill="#a9c9be" font-family="Inter, sans-serif" font-size="11">Live Matugen → Borders, GTK3/4, Qt5/6, Kitty</text>
+
+  <rect x="782" y="212" width="282" height="48" rx="8" fill="#172421" stroke="#2f4d43"/>
+  <text x="923" y="232" text-anchor="middle" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12" font-weight="700">Kitty · Starship · Yazi · FZF · btop</text>
+  <text x="923" y="249" text-anchor="middle" fill="#a9c9be" font-family="Inter, sans-serif" font-size="11">Tokyo Night Obsidian + ble.sh + Zoxide</text>
+</svg>

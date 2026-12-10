@@ -1,0 +1,16 @@
+# Compiled plugin artifacts
+plugins/build/
+*.so
+*.o
+
+# Local OS / editor artifacts
+.DS_Store
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Temporary logs & backups
+*.log
+/backups/

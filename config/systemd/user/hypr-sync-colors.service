@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync Hyprland border colors with Serpantinum Matugen theme
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/hypr-sync-colors

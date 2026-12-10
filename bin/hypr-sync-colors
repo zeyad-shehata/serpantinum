@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Sync Hyprland window border colors with Serpantinum's dynamic Matugen palette
+set -euo pipefail
+
+SRC="${XDG_STATE_HOME:-$HOME/.local/state}/serpantinum/qs_colors.json"
+DST="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/colors.conf"
+
+read -r ACTIVE_A ACTIVE_B INACTIVE < <(
+    python3 - "$SRC" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+def clean_hex(val, fallback):
+    if isinstance(val, str):
+        m = re.fullmatch(r"#?([0-9a-fA-F]{6})", val.strip())
+        if m:
+            return m.group(1).lower()
+    return fallback
+
+data = {}
+p = Path(sys.argv[1])
+if p.is_file():
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        data = {}
+
+a = clean_hex(data.get("blue"), "7aa2f7")
+b = clean_hex(data.get("peach") or data.get("mauve"), "bb9af7")
+inc = clean_hex(data.get("surface2") or data.get("surface1"), "3b4261")
+print(a, b, inc)
+PY
+)
+
+mkdir -p "$(dirname "$DST")"
+cat > "$DST.tmp" <<EOF
+# Auto-generated from ${SRC} by hypr-sync-colors
+general {
+    col.active_border = rgba(${ACTIVE_A}ee) rgba(${ACTIVE_B}dd) 45deg
+    col.inactive_border = rgba(${INACTIVE}66)
+}
+EOF
+mv -f "$DST.tmp" "$DST"
+
+# Apply immediately if a Hyprland session is live
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+    SIG_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr"
+    if [ -d "$SIG_DIR" ]; then
+        SIG="$(find "$SIG_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | awk '{print $2}' || true)"
+        [ -n "$SIG" ] && export HYPRLAND_INSTANCE_SIGNATURE="$SIG"
+    fi
+fi
+
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1; then
+    hyprctl --batch "keyword general:col.active_border rgba(${ACTIVE_A}ee) rgba(${ACTIVE_B}dd) 45deg; keyword general:col.inactive_border rgba(${INACTIVE}66)" >/dev/null 2>&1 || true
+fi

@@ -1,0 +1,36 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Bash syntax check
+        run: |
+          bash -n install.sh update.sh uninstall.sh scripts/*.sh bin/*
+
+      - name: ShellCheck static analysis
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y shellcheck jq
+          shellcheck -S warning install.sh update.sh uninstall.sh scripts/*.sh bin/*
+
+      - name: Validate JSON configs
+        run: |
+          jq empty config/serpantinum/settings.json
+
+      - name: Check for accidental hardcoded user paths or machine names
+        run: |
+          if grep -rnE "/home/zeyad|zeyad-ROG" config/ bin/ scripts/ plugins/ quickshell/ install.sh update.sh uninstall.sh; then
+            echo "ERROR: Hardcoded user path or machine name detected!"
+            exit 1
+          fi
+          echo "✓ Portability check passed!"

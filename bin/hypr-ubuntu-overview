@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Instant Ubuntu-style Live Window Overview controller for Hyprland + Quickshell
+set -euo pipefail
+
+ACTION="${1:-toggle}"
+CONFIG_NAME="ubuntu-overview"
+CONFIG_PATH="$HOME/.config/quickshell/${CONFIG_NAME}/shell.qml"
+LOG_FILE="/tmp/hypr-ubuntu-overview.log"
+
+is_running() {
+    quickshell ipc -c "$CONFIG_NAME" show >/dev/null 2>&1
+}
+
+start_daemon() {
+    if ! is_running; then
+        setsid -f quickshell -c "$CONFIG_NAME" >"$LOG_FILE" 2>&1 </dev/null
+        # Wait briefly for IPC socket to come up (usually ~150-300ms)
+        for _ in $(seq 1 40); do
+            if is_running; then
+                return 0
+            fi
+            sleep 0.05
+        done
+    fi
+}
+
+case "$ACTION" in
+    start)
+        start_daemon
+        exit 0
+        ;;
+    restart)
+        pkill -x -f "quickshell -c ${CONFIG_NAME}" >/dev/null 2>&1 || true
+        sleep 0.1
+        start_daemon
+        exit 0
+        ;;
+    toggle|open|close|next|prev|closeSelected|commit)
+        if ! quickshell ipc -c "$CONFIG_NAME" call overview "$ACTION" >/dev/null 2>&1; then
+            start_daemon
+            quickshell ipc -c "$CONFIG_NAME" call overview "$ACTION" >/dev/null 2>&1 || true
+        fi
+        ;;
+    *)
+        echo "Usage: $0 {start|restart|toggle|open|close|next|prev|closeSelected|commit}" >&2
+        exit 1
+        ;;
+esac

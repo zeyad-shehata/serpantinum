@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Serpantinum — Modified by Eng: Zeyad Shehata">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="50%" stop-color="#0d111b"/>
+      <stop offset="100%" stop-color="#131627"/>
+    </linearGradient>
+    <radialGradient id="glowL" cx="18%" cy="25%" r="48%">
+      <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#7aa2f7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowR" cx="84%" cy="75%" r="45%">
+      <stop offset="0%" stop-color="#bb9af7" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#bb9af7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="50%" stop-color="#7dcfff"/>
+      <stop offset="100%" stop-color="#bb9af7"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#7dcfff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#bb9af7" stop-opacity="0.6"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base card -->
+  <rect width="1200" height="340" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#grid)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowL)"/>
+  <rect width="1200" height="340" rx="20" fill="url(#glowR)"/>
+  <rect x="1.5" y="1.5" width="1197" height="337" rx="19" fill="none" stroke="url(#borderGrad)" stroke-width="2"/>
+
+  <!-- Decorative window chrome dots -->
+  <circle cx="44" cy="36" r="6" fill="#f7768e" opacity="0.85"/>
+  <circle cx="64" cy="36" r="6" fill="#e0af68" opacity="0.85"/>
+  <circle cx="84" cy="36" r="6" fill="#9ece6a" opacity="0.85"/>
+  <text x="112" y="40" fill="#787c99" font-family="ui-monospace, SFMono-Regular, JetBrains Mono, monospace" font-size="13">
+    wayland://hyprland · quickshell · c++23 plugins · ubuntu / arch / fedora
+  </text>
+
+  <!-- Right-side version pill -->
+  <rect x="1030" y="22" width="136" height="28" rx="14" fill="#1a1b26" stroke="#7aa2f7" stroke-opacity="0.45"/>
+  <text x="1098" y="40" text-anchor="middle" fill="#7dcfff" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">
+    EDITION v3.0
+  </text>
+
+  <!-- Main Title -->
+  <text x="600" y="148" text-anchor="middle" fill="url(#titleGrad)" font-family="Inter, Ubuntu, Segoe UI, system-ui, sans-serif" font-size="74" font-weight="800" letter-spacing="10">
+    SERPANTINUM
+  </text>
+
+  <!-- Subtitle -->
+  <text x="600" y="192" text-anchor="middle" fill="#c0caf5" font-family="Inter, Ubuntu, Segoe UI, system-ui, sans-serif" font-size="20" font-weight="500" letter-spacing="1.2">
+    Ubuntu-Style Hyprland Desktop · Native C++23 Plugins · 2–10 Multi-Zone Snap · Pro Terminal
+  </text>
+
+  <!-- Author / Modification Signature Pill -->
+  <rect x="330" y="218" width="540" height="44" rx="22" fill="#161826" stroke="url(#borderGrad)" stroke-width="1.5"/>
+  <text x="600" y="246" text-anchor="middle" fill="#ffffff" font-family="Inter, Ubuntu, Segoe UI, system-ui, sans-serif" font-size="17" font-weight="700">
+    ⚡ Modified by <tspan fill="#7dcfff">Eng: Zeyad Shehata</tspan>  ·  <tspan fill="#bb9af7">بتعديل Eng: Zeyad Shehata</tspan>
+  </text>
+
+  <!-- Feature Chips -->
+  <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600">
+    <rect x="148" y="282" width="166" height="28" rx="8" fill="#151824" stroke="#292e42"/>
+    <text x="231" y="300" text-anchor="middle" fill="#9ece6a">✓ Ubuntu 24/26 LTS</text>
+
+    <rect x="328" y="282" width="174" height="28" rx="8" fill="#151824" stroke="#292e42"/>
+    <text x="415" y="300" text-anchor="middle" fill="#7dcfff">✓ 2–10 Snap Zones</text>
+
+    <rect x="516" y="282" width="176" height="28" rx="8" fill="#151824" stroke="#292e42"/>
+    <text x="604" y="300" text-anchor="middle" fill="#bb9af7">✓ Native Minimize</text>
+
+    <rect x="706" y="282" width="166" height="28" rx="8" fill="#151824" stroke="#292e42"/>
+    <text x="789" y="300" text-anchor="middle" fill="#e0af68">✓ Live Overview</text>
+
+    <rect x="886" y="282" width="166" height="28" rx="8" fill="#151824" stroke="#292e42"/>
+    <text x="969" y="300" text-anchor="middle" fill="#7aa2f7">✓ EN + AR + OCR</text>
+  </g>
+</svg>

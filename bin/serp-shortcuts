@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# serp-shortcuts — Interactive Bilingual (EN/AR) Shortcuts Cheatsheet
+# Serpantinum — Modified by Eng: Zeyad Shehata (Based on ilyamiro/serpantinum)
+# ==============================================================================
+set -euo pipefail
+
+C=$'\033[1;36m'
+M=$'\033[1;35m'
+Y=$'\033[1;33m'
+D=$'\033[2m'
+R=$'\033[0m'
+
+row() {
+    printf "  ${Y}%-24s${R}  %s\n" "$1" "$2"
+}
+
+cat <<EOF
+
+${C}╔══════════════════════════════════════════════════════════════════════════╗
+║   SERPANTINUM CHEATSHEET — Hyprland + Quickshell (Ubuntu-Style UX)      ║
+║                  Modified by Eng: Zeyad Shehata                         ║
+╚══════════════════════════════════════════════════════════════════════════╝${R}
+
+${M}▸ Core Apps${R}
+EOF
+row "Super (tap)"           "Live open windows overview / قائمة النوافذ المفتوحة"
+row "Super + A / Super + D" "App launcher / كل التطبيقات"
+row "Super + U"             "Quick file search / بحث سريع في الملفات"
+row "Ctrl + Alt + T"        "Kitty GPU terminal (also Super + Enter)"
+row "Super + E"             "File Manager  |  Super + Shift + E = Ski"
+row "Super + B"             "Default Web Browser"
+row "Super + Shift + C"     "Code Editor (VS Code / Cursor / etc.)"
+row "Super + Shift + M"     "System Monitor (btop)"
+row "Super + /  or  F1"     "Open this shortcuts guide / قائمة الاختصارات"
+
+printf "\n${M}▸ Windows (Ubuntu GNOME Style + Multi-Zone Snap)${R}\n"
+row "Alt+Tab / Super+Tab"   "Quick flip to previous app | Hold & release to pick"
+row "Super + Q / Alt + F4"  "Close app  |  +Shift = Force kill"
+row "Super + Up / F"        "Maximize toggle (also Alt + F10)"
+row "Super + Alt + F"       "True fullscreen"
+row "Super + Down"          "Unmaximize → Restore centered → Minimize"
+row "Super + Left / Right"  "Snap window left / right half"
+row "Drag App → Top Bar"    "Drop into 2/3/4/6/8/9/10 screen partitions!"
+row "Shift+Drag / R-Click"  "Full-screen zone grid (Scroll/R-Click cycles 2..10)"
+row "Super + Z"             "Snap Zones Hub (pick 2..10 grid / Always Grid)"
+row "Super + Shift + Z"     "Auto-Tile all open apps on workspace (up to 10+)"
+row "Super + Alt + 1..9,0"  "Snap active app directly to Zone 1..10"
+row "Super + Ctrl + Z"      "Cycle active Snap Zone layout (2..10)"
+row "Super + H / Super + -" "Minimize active window (or click titlebar minimize!)"
+row "Super + Shift + H"     "Restore last minimized window right here"
+row "Super + Ctrl+Shift+H"  "Restore all minimized windows"
+row "Super + \` / Shift + -" "Toggle minimized tray"
+row "Super + Shift + F"     "Toggle floating / tiled mode"
+row "Super + Drag LMB/RMB"  "Move / Resize any window smoothly"
+
+printf "\n${M}▸ Workspaces & Language${R}\n"
+row "Alt + Shift"           "Switch English ↔ Arabic (also Super + Space)"
+row "Ctrl + Alt + ← / →"    "Previous / Next workspace (also 3-finger swipe)"
+row "Super + 1..9, 0"       "Jump to workspace 1..10 (+Shift = move window)"
+row "Super + Mouse Scroll"  "Switch existing workspaces only"
+
+printf "\n${M}▸ Serpantinum Panels & Capture${R}\n"
+row "Print / Shift + Print" "Screenshot overlay / Annotate with Satty"
+row "Super + Print"         "Full screen screenshot (+Shift = Edit)"
+row "Ctrl + Alt + Shift +R" "Start / Stop screen recording (wf-recorder)"
+row "Super + O"             "OCR text extract (English + Arabic!)"
+row "Super + Shift + X"     "QR code scanner from screen"
+row "Super + Shift + P"     "Color picker (copies hex/rgb/hsl)"
+row "Super + C / Shift + V" "Clipboard history"
+row "Super + W"             "Wallpaper picker (auto-syncs window borders!)"
+row "Super + M / V / N / S" "Music / Volume / Network / Calendar"
+row "Super + Shift + K"     "Notification center"
+row "Super + Shift + N"     "Night light (gamma) toggle"
+row "Super + ,"             "Serpantinum settings"
+row "Super + R / Esc"       "Reload shell / Close open panel"
+
+printf "\n${M}▸ Power & Terminal CLI${R}\n"
+row "Super + L / Ctrl+Alt+L" "Lock screen  |  Super+Shift+L = Suspend"
+row "Ctrl + Alt + Delete"   "Power & system menu"
+row "Super + Shift + G"     "Cycle power profile (Power Saver / Balanced / Perf)"
+row "serp-ctl health"       "Full system health dashboard (alias: health)"
+row "serp-ctl update"       "Update repo, Serpantinum & rebuild C++ plugins"
+row "serp-ctl doctor"       "Run full diagnostic & auto-repair checks"
+row "y / lg / sys / fetch"  "Yazi files / Lazygit / btop / Fastfetch"
+row "z <name>"              "Smart jump to frequent folder (zoxide)"
+row "Ctrl+R / Ctrl+T"       "Fuzzy history / Fuzzy file finder with preview"
+
+if [[ "${1:-}" == "--hold" ]]; then
+    printf "\n${D}Press Esc, q, or Enter to close...${R}"
+    while IFS= read -rsn1 key; do
+        [[ -z "$key" || "$key" == "q" || "$key" == "Q" || "$key" == $'\e' ]] && break
+    done
+    echo
+fi

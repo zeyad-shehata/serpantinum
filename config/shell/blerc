@@ -1,0 +1,9 @@
+bleopt complete_auto_delay=50
+bleopt term_bracketed_paste_mode=on
+ble-face auto_complete='fg=#565f89'
+ble-face command_builtin='fg=#7aa2f7,bold'
+ble-face command_function='fg=#7dcfff'
+ble-face command_file='fg=#9ece6a'
+ble-face command_alias='fg=#bb9af7'
+ble-face syntax_error='fg=#f7768e,underline'
+ble-face argument_option='fg=#e0af68'

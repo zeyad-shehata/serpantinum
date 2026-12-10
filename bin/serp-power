@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# serp-power — Universal Laptop Power Profile, Touchpad & Keyboard Backlight CLI
+# Serpantinum (Modified by Eng: Zeyad Shehata)
+# Works across ASUS ROG, ThinkPad, Dell, HP, Framework & generic Linux laptops
+# ==============================================================================
+set -euo pipefail
+
+CMD="${1:-}"
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/serp-touchpad.enabled"
+
+notify_osd() {
+    local title="$1" body="$2"
+    if command -v serpantinum-core >/dev/null 2>&1; then
+        serpantinum-core notify --timeout 2000 --app "Serpantinum Power" -- "$title" "$body" >/dev/null 2>&1 || true
+    elif command -v notify-send >/dev/null 2>&1; then
+        notify-send -t 2000 -a "Serpantinum Power" "$title" "$body" >/dev/null 2>&1 || true
+    fi
+}
+
+detect_touchpad() {
+    if command -v hyprctl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        hyprctl devices -j 2>/dev/null \
+            | jq -r '.mice[]?.name | select(test("touchpad|synaptics|elan|trackpad"; "i"))' \
+            | head -n 1 || true
+    fi
+}
+
+detect_kbd_backlight() {
+    if command -v brightnessctl >/dev/null 2>&1; then
+        brightnessctl --list --class=leds 2>/dev/null \
+            | awk -F"'" '/kbd_backlight/{print $2; exit}' || true
+    fi
+}
+
+case "$CMD" in
+    power-cycle)
+        command -v powerprofilesctl >/dev/null 2>&1 || { notify_osd "Power Profile" "power-profiles-daemon not installed"; exit 1; }
+        CUR="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+        case "$CUR" in
+            power-saver) NEXT="balanced";    LABEL="Balanced" ;;
+            balanced)    NEXT="performance"; LABEL="Performance" ;;
+            *)           NEXT="power-saver"; LABEL="Power Saver" ;;
+        esac
+        if powerprofilesctl set "$NEXT" 2>/dev/null; then
+            notify_osd "Power Profile" "Switched to: ${LABEL}"
+        else
+            powerprofilesctl set balanced 2>/dev/null || true
+            notify_osd "Power Profile" "Switched to: Balanced"
+        fi
+        ;;
+    power-set)
+        NEXT="${2:-balanced}"
+        command -v powerprofilesctl >/dev/null 2>&1 || { echo "powerprofilesctl not found" >&2; exit 1; }
+        powerprofilesctl set "$NEXT"
+        notify_osd "Power Profile" "Switched to: ${NEXT}"
+        ;;
+    touchpad-toggle)
+        TOUCHPAD="$(detect_touchpad)"
+        if [[ -z "$TOUCHPAD" ]]; then
+            notify_osd "Touchpad" "No touchpad device detected"
+            exit 0
+        fi
+        CUR="1"
+        [[ -f "$STATE_FILE" ]] && CUR="$(cat "$STATE_FILE" 2>/dev/null || echo 1)"
+        if [[ "$CUR" == "1" ]]; then
+            NEXT="0"; LABEL="Disabled"
+        else
+            NEXT="1"; LABEL="Enabled"
+        fi
+        if hyprctl keyword "device[${TOUCHPAD}]:enabled" "$NEXT" >/dev/null 2>&1; then
+            printf '%s\n' "$NEXT" > "$STATE_FILE"
+            notify_osd "Touchpad" "Touchpad ${LABEL}"
+        fi
+        ;;
+    kbd-up)
+        DEV="$(detect_kbd_backlight)"
+        [[ -n "$DEV" ]] && brightnessctl -d "$DEV" set +1 >/dev/null 2>&1 || true
+        ;;
+    kbd-down)
+        DEV="$(detect_kbd_backlight)"
+        [[ -n "$DEV" ]] && brightnessctl -d "$DEV" set 1- >/dev/null 2>&1 || true
+        ;;
+    *)
+        echo "Usage: $0 {power-cycle|power-set <power-saver|balanced|performance>|touchpad-toggle|kbd-up|kbd-down}" >&2
+        exit 1
+        ;;
+esac

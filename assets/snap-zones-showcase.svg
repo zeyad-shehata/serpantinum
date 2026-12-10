@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" role="img" aria-label="Serpantinum Multi-Zone Snap Layouts (2 to 10 simultaneous apps)">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090b12"/>
+      <stop offset="100%" stop-color="#141826"/>
+    </linearGradient>
+    <linearGradient id="zoneActive" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7aa2f7" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#bb9af7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="340" rx="18" fill="url(#bg2)" stroke="#292e42" stroke-width="1.5"/>
+  <text x="560" y="38" text-anchor="middle" fill="#ffffff" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="700">
+    Multi-Zone Mouse-Drag Screen Splitter (2 → 10 Simultaneous Apps)
+  </text>
+  <text x="560" y="60" text-anchor="middle" fill="#9aa5ce" font-family="ui-monospace, monospace" font-size="12">
+    Drag to Top Dock · Hold Shift + Drag · Scroll / Right-Click to Cycle · Super+Z Hub · Super+Shift+Z Auto-Tile · Super+Alt+1..0
+  </text>
+
+  <!-- Row 1: 2, 3, 3M, 4 -->
+  <!-- Layout 2 -->
+  <g transform="translate(36,84)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <rect x="10" y="10" width="108" height="72" rx="6" fill="url(#zoneActive)" stroke="#7dcfff" stroke-width="1.5"/>
+    <rect x="126" y="10" width="108" height="72" rx="6" fill="#1c2236" stroke="#414868"/>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">2 Halves (id: 2)</text>
+  </g>
+  <!-- Layout 3 -->
+  <g transform="translate(304,84)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <rect x="10" y="10" width="70" height="72" rx="6" fill="#1c2236" stroke="#414868"/>
+    <rect x="87" y="10" width="70" height="72" rx="6" fill="url(#zoneActive)" stroke="#7dcfff" stroke-width="1.5"/>
+    <rect x="164" y="10" width="70" height="72" rx="6" fill="#1c2236" stroke="#414868"/>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">3 Columns (id: 3)</text>
+  </g>
+  <!-- Layout 3M -->
+  <g transform="translate(572,84)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <rect x="10" y="10" width="108" height="72" rx="6" fill="url(#zoneActive)" stroke="#bb9af7" stroke-width="1.5"/>
+    <rect x="126" y="10" width="108" height="33" rx="6" fill="#1c2236" stroke="#414868"/>
+    <rect x="126" y="49" width="108" height="33" rx="6" fill="#1c2236" stroke="#414868"/>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">Focus + 2 (id: 3m)</text>
+  </g>
+  <!-- Layout 4 -->
+  <g transform="translate(840,84)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <rect x="10" y="10" width="108" height="33" rx="6" fill="#1c2236" stroke="#414868"/>
+    <rect x="126" y="10" width="108" height="33" rx="6" fill="url(#zoneActive)" stroke="#7dcfff" stroke-width="1.5"/>
+    <rect x="10" y="49" width="108" height="33" rx="6" fill="#1c2236" stroke="#414868"/>
+    <rect x="126" y="49" width="108" height="33" rx="6" fill="#1c2236" stroke="#414868"/>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">4 Grid 2×2 (id: 4)</text>
+  </g>
+
+  <!-- Row 2: 6, 8, 9, 10 -->
+  <!-- Layout 6 -->
+  <g transform="translate(36,208)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <g fill="#1c2236" stroke="#414868">
+      <rect x="10" y="10" width="70" height="33" rx="5"/>
+      <rect x="87" y="10" width="70" height="33" rx="5"/>
+      <rect x="164" y="10" width="70" height="33" rx="5"/>
+      <rect x="10" y="49" width="70" height="33" rx="5"/>
+      <rect x="87" y="49" width="70" height="33" rx="5" fill="url(#zoneActive)" stroke="#7dcfff" stroke-width="1.5"/>
+      <rect x="164" y="49" width="70" height="33" rx="5"/>
+    </g>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">6 Grid 3×2 (id: 6)</text>
+  </g>
+  <!-- Layout 8 -->
+  <g transform="translate(304,208)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <g fill="#1c2236" stroke="#414868">
+      <rect x="10" y="10" width="51" height="33" rx="4"/>
+      <rect x="67" y="10" width="51" height="33" rx="4"/>
+      <rect x="124" y="10" width="51" height="33" rx="4" fill="url(#zoneActive)" stroke="#bb9af7" stroke-width="1.5"/>
+      <rect x="181" y="10" width="53" height="33" rx="4"/>
+      <rect x="10" y="49" width="51" height="33" rx="4"/>
+      <rect x="67" y="49" width="51" height="33" rx="4"/>
+      <rect x="124" y="49" width="51" height="33" rx="4"/>
+      <rect x="181" y="49" width="53" height="33" rx="4"/>
+    </g>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">8 Grid 4×2 (id: 8)</text>
+  </g>
+  <!-- Layout 9 -->
+  <g transform="translate(572,208)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <g fill="#1c2236" stroke="#414868">
+      <rect x="10" y="10" width="70" height="21" rx="4"/>
+      <rect x="87" y="10" width="70" height="21" rx="4"/>
+      <rect x="164" y="10" width="70" height="21" rx="4"/>
+      <rect x="10" y="36" width="70" height="21" rx="4"/>
+      <rect x="87" y="36" width="70" height="21" rx="4" fill="url(#zoneActive)" stroke="#7dcfff" stroke-width="1.5"/>
+      <rect x="164" y="36" width="70" height="21" rx="4"/>
+      <rect x="10" y="62" width="70" height="21" rx="4"/>
+      <rect x="87" y="62" width="70" height="21" rx="4"/>
+      <rect x="164" y="62" width="70" height="21" rx="4"/>
+    </g>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">9 Grid 3×3 (id: 9)</text>
+  </g>
+  <!-- Layout 10 -->
+  <g transform="translate(840,208)">
+    <rect width="244" height="106" rx="10" fill="#111420" stroke="#2f354d"/>
+    <g fill="#1c2236" stroke="#414868">
+      <rect x="10" y="10" width="40" height="33" rx="4"/>
+      <rect x="56" y="10" width="40" height="33" rx="4"/>
+      <rect x="102" y="10" width="40" height="33" rx="4"/>
+      <rect x="148" y="10" width="40" height="33" rx="4"/>
+      <rect x="194" y="10" width="40" height="33" rx="4" fill="url(#zoneActive)" stroke="#9ece6a" stroke-width="1.5"/>
+      <rect x="10" y="49" width="40" height="33" rx="4"/>
+      <rect x="56" y="49" width="40" height="33" rx="4"/>
+      <rect x="102" y="49" width="40" height="33" rx="4"/>
+      <rect x="148" y="49" width="40" height="33" rx="4"/>
+      <rect x="194" y="49" width="40" height="33" rx="4"/>
+    </g>
+    <text x="122" y="98" text-anchor="middle" fill="#c0caf5" font-family="ui-monospace, monospace" font-size="11">10 Grid 5×2 (id: 10)</text>
+  </g>
+</svg>

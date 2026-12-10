@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Multi-Zone Mouse-Drag Screen Splitter & Control Hub for Hyprland + Quickshell (2..10 apps)
+set -euo pipefail
+
+ACTION="${1:-toggle}"
+ARG="${2:-}"
+CONFIG_NAME="snap-zones"
+LOG_FILE="/tmp/hypr-snap-zones.log"
+
+is_running() {
+    quickshell ipc -c "$CONFIG_NAME" show >/dev/null 2>&1
+}
+
+start_daemon() {
+    if ! is_running; then
+        setsid -f quickshell -c "$CONFIG_NAME" >"$LOG_FILE" 2>&1 </dev/null
+        for _ in $(seq 1 40); do
+            if is_running; then
+                return 0
+            fi
+            sleep 0.05
+        done
+    fi
+}
+
+ipc_call() {
+    if ! quickshell ipc -c "$CONFIG_NAME" call zones "$@" >/dev/null 2>&1; then
+        start_daemon
+        quickshell ipc -c "$CONFIG_NAME" call zones "$@" >/dev/null 2>&1 || true
+    fi
+}
+
+case "$ACTION" in
+    start)
+        start_daemon
+        exit 0
+        ;;
+    restart)
+        pkill -x -f "quickshell -c ${CONFIG_NAME}" >/dev/null 2>&1 || true
+        sleep 0.1
+        start_daemon
+        exit 0
+        ;;
+    toggle|hub)
+        ipc_call toggleHub
+        ;;
+    open)
+        ipc_call openHub
+        ;;
+    close)
+        ipc_call closeHub
+        ;;
+    toggle-grid)
+        ipc_call toggleGridMode
+        ;;
+    cycle)
+        ipc_call cycleLayout "${ARG:-1}"
+        ;;
+    layout)
+        [ -n "$ARG" ] || { echo "Usage: $0 layout {2|3|3m|4|6|8|9|10}" >&2; exit 1; }
+        ipc_call setLayout "$ARG"
+        ;;
+    snap)
+        [ -n "$ARG" ] || { echo "Usage: $0 snap {1..10}" >&2; exit 1; }
+        ipc_call snapActive "$ARG"
+        ;;
+    auto-tile)
+        ipc_call autoTile
+        ;;
+    tile-current)
+        ipc_call tileCurrent
+        ;;
+    status)
+        if ! is_running; then
+            start_daemon
+        fi
+        quickshell ipc -c "$CONFIG_NAME" call zones status
+        ;;
+    *)
+        echo "Usage: $0 {start|restart|toggle|open|close|toggle-grid|cycle [1|-1]|layout <id>|snap <1..10>|auto-tile|tile-current|status}" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# serp-polkit-start — Cross-Distro Polkit Authentication Agent Launcher
+# Serpantinum (Modified by Eng: Zeyad Shehata)
+# ==============================================================================
+set -euo pipefail
+
+CANDIDATES=(
+  "/usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1"
+  "/usr/libexec/polkit-kde-authentication-agent-1"
+  "/usr/lib/polkit-kde-authentication-agent-1"
+  "/usr/lib/hyprpolkitagent/hyprpolkitagent"
+  "/usr/libexec/hyprpolkitagent"
+  "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+  "/usr/libexec/polkit-gnome-authentication-agent-1"
+  "/usr/lib/x86_64-linux-gnu/polkit-mate/polkit-mate-authentication-agent-1"
+)
+
+for agent in "${CANDIDATES[@]}"; do
+  if [[ -x "$agent" ]]; then
+    exec "$agent"
+  fi
+done
+
+if command -v hyprpolkitagent >/dev/null 2>&1; then
+  exec hyprpolkitagent
+fi
+
+exit 0

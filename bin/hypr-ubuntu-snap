@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+# Ubuntu/Windows-style smart window management for Hyprland
+# Actions: up | down | left | right | top-left | top-right | bottom-left | bottom-right
+#          center | restore | restore-all | toggle-tile | cycle-next | cycle-prev
+set -euo pipefail
+
+ACTION="${1:-}"
+[ -n "$ACTION" ] || exit 1
+
+notify_subtle() {
+    local title="$1" body="$2"
+    if command -v serpantinum-core >/dev/null 2>&1; then
+        serpantinum-core notify --timeout 1800 --app "Window Manager" -- "$title" "$body" >/dev/null 2>&1 || true
+    elif command -v notify-send >/dev/null 2>&1; then
+        notify-send -t 1800 -a "Window Manager" "$title" "$body" >/dev/null 2>&1 || true
+    fi
+}
+
+case "$ACTION" in
+    restore)
+        CUR_WS="$(hyprctl activeworkspace -j | jq -r '.id // 1')"
+        ADDR="$(hyprctl clients -j | jq -r '
+            [.[] | select(.workspace.name == "special:minimized")]
+            | sort_by(.focusHistoryID)
+            | .[0].address // empty
+        ')"
+        if [ -z "$ADDR" ]; then
+            notify_subtle "Minimized Windows" "No minimized windows to restore"
+            exit 0
+        fi
+        hyprctl --batch "dispatch movetoworkspacesilent ${CUR_WS},address:${ADDR}; dispatch focuswindow address:${ADDR}; dispatch bringactivetotop; dispatch alterzorder top,address:${ADDR}" >/dev/null
+        exit 0
+        ;;
+    restore-all)
+        CUR_WS="$(hyprctl activeworkspace -j | jq -r '.id // 1')"
+        mapfile -t ADDRS < <(hyprctl clients -j | jq -r '
+            [.[] | select(.workspace.name == "special:minimized")]
+            | sort_by(.focusHistoryID)
+            | reverse
+            | .[].address
+        ')
+        if [ "${#ADDRS[@]}" -eq 0 ]; then
+            notify_subtle "Minimized Windows" "No minimized windows to restore"
+            exit 0
+        fi
+        BATCH=""
+        for addr in "${ADDRS[@]}"; do
+            BATCH+="dispatch movetoworkspacesilent ${CUR_WS},address:${addr}; "
+        done
+        LAST="${ADDRS[-1]}"
+        BATCH+="dispatch focuswindow address:${LAST}; dispatch bringactivetotop; dispatch alterzorder top,address:${LAST}"
+        hyprctl --batch "$BATCH" >/dev/null
+        exit 0
+        ;;
+    cycle-next|cycle-prev)
+        CUR_WS="$(hyprctl activeworkspace -j | jq -r '.id // 1')"
+        COUNT="$(hyprctl clients -j | jq --argjson ws "$CUR_WS" '[.[] | select(.workspace.id == $ws and .mapped == true and .hidden == false)] | length')"
+        [ "$COUNT" -ge 2 ] || exit 0
+        DIR=""
+        [ "$ACTION" = "cycle-prev" ] && DIR="prev"
+        OLD_JSON="$(hyprctl activewindow -j)"
+        OLD_ADDR="$(jq -r '.address // empty' <<< "$OLD_JSON")"
+        OLD_FS="$(jq -r '.fullscreen // 0' <<< "$OLD_JSON")"
+        if [ "$OLD_FS" = "1" ] && [ -n "$OLD_ADDR" ]; then
+            # Keep Ubuntu feel: drop fullscreen overlay if target window is floating so it visibly rises to front
+            hyprctl --batch "dispatch cyclenext ${DIR}; dispatch bringactivetotop; dispatch alterzorder top" >/dev/null
+            NEW_JSON="$(hyprctl activewindow -j)"
+            NEW_ADDR="$(jq -r '.address // empty' <<< "$NEW_JSON")"
+            NEW_FS="$(jq -r '.fullscreen // 0' <<< "$NEW_JSON")"
+            if [ -n "$NEW_ADDR" ] && [ "$NEW_ADDR" != "$OLD_ADDR" ] && [ "$NEW_FS" = "0" ]; then
+                hyprctl --batch "dispatch focuswindow address:${OLD_ADDR}; dispatch fullscreen 1; dispatch focuswindow address:${NEW_ADDR}; dispatch bringactivetotop; dispatch alterzorder top,address:${NEW_ADDR}" >/dev/null
+            fi
+        elif [ "$OLD_FS" = "2" ] && [ -n "$OLD_ADDR" ]; then
+            hyprctl --batch "dispatch fullscreen 0; dispatch cyclenext ${DIR}; dispatch bringactivetotop; dispatch alterzorder top" >/dev/null
+        else
+            hyprctl --batch "dispatch cyclenext ${DIR}; dispatch bringactivetotop; dispatch alterzorder top" >/dev/null
+        fi
+        exit 0
+        ;;
+esac
+
+WIN_JSON="$(hyprctl activewindow -j)"
+ADDR="$(jq -r '.address // empty' <<< "$WIN_JSON")"
+[ -n "$ADDR" ] || exit 0
+
+FS="$(jq -r '.fullscreen // 0' <<< "$WIN_JSON")"
+FLOATING="$(jq -r '.floating // false' <<< "$WIN_JSON")"
+CUR_W="$(jq -r '.size[0] // 0' <<< "$WIN_JSON")"
+CUR_H="$(jq -r '.size[1] // 0' <<< "$WIN_JSON")"
+MON_ID="$(jq -r '.monitor // 0' <<< "$WIN_JSON")"
+
+MON_JSON="$(hyprctl monitors -j | jq --argjson id "$MON_ID" '.[] | select(.id == $id)')"
+read -r MON_X MON_Y MON_W MON_H RES_L RES_T RES_R RES_B < <(
+    jq -r '
+        (.scale // 1) as $s |
+        (.transform // 0) as $t |
+        (if ($t % 2) == 1 then .height else .width end / $s | floor) as $w |
+        (if ($t % 2) == 1 then .width else .height end / $s | floor) as $h |
+        "\(.x // 0) \(.y // 0) \($w) \($h) \(.reserved[0] // 0) \(.reserved[1] // 0) \(.reserved[2] // 0) \(.reserved[3] // 0)"
+    ' <<< "$MON_JSON"
+)
+
+BORDER_SZ=2
+GAP_OUT=8
+GAP_IN=8
+OUTER_INSET=$((GAP_OUT + BORDER_SZ))
+INNER_STEP=$((GAP_IN + 2 * BORDER_SZ))
+
+USABLE_X=$((MON_X + RES_L + OUTER_INSET))
+USABLE_Y=$((MON_Y + RES_T + OUTER_INSET))
+USABLE_W=$((MON_W - RES_L - RES_R - 2 * OUTER_INSET))
+USABLE_H=$((MON_H - RES_T - RES_B - 2 * OUTER_INSET))
+HALF_W=$(((USABLE_W - INNER_STEP) / 2))
+HALF_H=$(((USABLE_H - INNER_STEP) / 2))
+RIGHT_X=$((USABLE_X + HALF_W + INNER_STEP))
+BOTTOM_Y=$((USABLE_Y + HALF_H + INNER_STEP))
+
+RESTORE_W=$((USABLE_W * 76 / 100))
+RESTORE_H=$((USABLE_H * 84 / 100))
+[ "$RESTORE_W" -gt 1440 ] && RESTORE_W=1440
+[ "$RESTORE_H" -gt 860 ] && RESTORE_H=860
+[ "$RESTORE_W" -gt "$USABLE_W" ] && RESTORE_W="$USABLE_W"
+[ "$RESTORE_H" -gt "$USABLE_H" ] && RESTORE_H="$USABLE_H"
+
+exit_fullscreen() {
+    if [ "$FS" = "2" ]; then
+        hyprctl dispatch fullscreen 0 >/dev/null
+    elif [ "$FS" != "0" ]; then
+        hyprctl dispatch fullscreen 1 >/dev/null
+    fi
+}
+
+ensure_floating() {
+    exit_fullscreen
+    if [ "$FLOATING" != "true" ]; then
+        hyprctl dispatch togglefloating >/dev/null
+    fi
+}
+
+snap_rect() {
+    local x="$1" y="$2" w="$3" h="$4"
+    if hyprctl dispatch snapzone:place "${ADDR},${x},${y},${w},${h},1" >/dev/null 2>&1; then
+        return 0
+    fi
+    ensure_floating
+    hyprctl --batch "dispatch resizeactive exact ${w} ${h}; dispatch moveactive exact ${x} ${y}; dispatch bringactivetotop" >/dev/null
+}
+
+snap_zone() {
+    local layout_id="$1" zone_idx="$2" x="$3" y="$4" w="$5" h="$6"
+    if hyprctl dispatch snapzone:snap "${ADDR},${layout_id},${zone_idx},0" >/dev/null 2>&1; then
+        return 0
+    fi
+    snap_rect "$x" "$y" "$w" "$h"
+}
+
+case "$ACTION" in
+    up)
+        hyprctl dispatch snapzone:unlock "${ADDR}" >/dev/null 2>&1 || true
+        if [ "$FS" = "2" ]; then
+            hyprctl --batch "dispatch fullscreen 0; dispatch fullscreen 1" >/dev/null
+        elif [ "$FS" = "0" ]; then
+            hyprctl dispatch fullscreen 1 >/dev/null
+        fi
+        ;;
+    down)
+        # Unmaximize -> Restore centered window -> Minimize (Ubuntu/Windows Super+Down)
+        if [ "$FS" != "0" ]; then
+            exit_fullscreen
+        else
+            DIFF_W=$((CUR_W - RESTORE_W)); DIFF_W=${DIFF_W#-}
+            DIFF_H=$((CUR_H - RESTORE_H)); DIFF_H=${DIFF_H#-}
+            if [ "$FLOATING" = "true" ] && [ "$DIFF_W" -le 90 ] && [ "$DIFF_H" -le 50 ]; then
+                hyprctl dispatch movetoworkspacesilent special:minimized >/dev/null
+            else
+                hyprctl dispatch snapzone:detach "${ADDR}" >/dev/null 2>&1 || true
+                ensure_floating
+                hyprctl --batch "dispatch resizeactive exact ${RESTORE_W} ${RESTORE_H}; dispatch centerwindow" >/dev/null
+            fi
+        fi
+        ;;
+    left)
+        snap_zone "2" "0" "$USABLE_X" "$USABLE_Y" "$HALF_W" "$USABLE_H"
+        ;;
+    right)
+        snap_zone "2" "1" "$RIGHT_X" "$USABLE_Y" "$HALF_W" "$USABLE_H"
+        ;;
+    top-left)
+        snap_zone "4" "0" "$USABLE_X" "$USABLE_Y" "$HALF_W" "$HALF_H"
+        ;;
+    top-right)
+        snap_zone "4" "1" "$RIGHT_X" "$USABLE_Y" "$HALF_W" "$HALF_H"
+        ;;
+    bottom-left)
+        snap_zone "4" "2" "$USABLE_X" "$BOTTOM_Y" "$HALF_W" "$HALF_H"
+        ;;
+    bottom-right)
+        snap_zone "4" "3" "$RIGHT_X" "$BOTTOM_Y" "$HALF_W" "$HALF_H"
+        ;;
+    center)
+        hyprctl dispatch snapzone:detach "${ADDR}" >/dev/null 2>&1 || true
+        ensure_floating
+        NEW_W="$CUR_W"
+        NEW_H="$CUR_H"
+        [ "$NEW_W" -gt "$USABLE_W" ] && NEW_W="$RESTORE_W"
+        [ "$NEW_H" -gt "$USABLE_H" ] && NEW_H="$RESTORE_H"
+        hyprctl --batch "dispatch resizeactive exact ${NEW_W} ${NEW_H}; dispatch centerwindow" >/dev/null
+        ;;
+    toggle-tile)
+        exit_fullscreen
+        hyprctl dispatch togglefloating >/dev/null
+        ;;
+    *)
+        echo "Usage: $0 {up|down|left|right|top-left|top-right|bottom-left|bottom-right|center|restore|restore-all|toggle-tile|cycle-next|cycle-prev}" >&2
+        exit 1
+        ;;
+esac
