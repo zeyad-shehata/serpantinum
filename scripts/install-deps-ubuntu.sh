@@ -29,6 +29,10 @@ PKGS=(
     # Wayland Compositor & Plugin Headers
     hyprland
     hyprland-dev
+    libgles-dev
+    libgl-dev
+    libpangocairo-1.0-dev
+    libpixman-1-dev
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     quickshell

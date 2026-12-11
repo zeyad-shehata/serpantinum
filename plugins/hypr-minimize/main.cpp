@@ -1,4 +1,6 @@
+#ifndef WLR_USE_UNSTABLE
 #define WLR_USE_UNSTABLE
+#endif
 
 #include <cstdint>
 #include <format>

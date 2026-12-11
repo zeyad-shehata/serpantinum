@@ -219,8 +219,7 @@ for binfile in "$REPO_ROOT"/bin/*; do
 done
 log_ok "Installed CLI tools: hypr-ubuntu-snap, hypr-snap-zones, hypr-ubuntu-overview, hypr-sync-colors, serp-health, serp-shortcuts, serp-power, serp-polkit-start, serp-ctl, prime-run"
 
-# --- 5. Install Hyprland & Quickshell Modules ---
-log_step "Installing Hyprland configs & Quickshell QML modules..."
+# --- 5. Auto-Detect GPU & Installed Apps (before hyprland.conf to avoid live-reload glob errors) ---
 mkdir -p \
     "$HOME/.config/hypr" \
     "$HOME/.config/quickshell/snap-zones" \
@@ -228,12 +227,28 @@ mkdir -p \
     "$HOME/.config/serpantinum" \
     "$HOME/.config/systemd/user"
 
-cp "$REPO_ROOT/config/hypr/hyprland.conf" "$HOME/.config/hypr/hyprland.conf"
+bash "$REPO_ROOT/scripts/detect-hardware.sh"
+
+# --- 6. Compile Native C++23 Hyprland Plugins (generates plugins.conf before hyprland.conf) ---
+if [[ "$SKIP_PLUGINS" == false ]]; then
+    bash "$REPO_ROOT/scripts/build-plugins.sh"
+else
+    cat > "$HOME/.config/hypr/plugins.conf" <<'EOF'
+# Native C++ plugins skipped via --skip-plugins.
+# Build anytime with: serp-ctl rebuild-plugins
+EOF
+fi
+
+# --- 7. Install Hyprland & Quickshell Modules ---
+log_step "Installing Hyprland configs & Quickshell QML modules..."
+
 cp "$REPO_ROOT/config/hypr/switcher.conf" "$HOME/.config/hypr/switcher.conf"
 cp "$REPO_ROOT/config/hypr/colors.conf"   "$HOME/.config/hypr/colors.conf"
 if [[ ! -f "$HOME/.config/hypr/user.conf" ]]; then
     cp "$REPO_ROOT/config/hypr/user.conf.example" "$HOME/.config/hypr/user.conf"
 fi
+# Install hyprland.conf LAST so every `source =` target already exists on live reload!
+cp "$REPO_ROOT/config/hypr/hyprland.conf" "$HOME/.config/hypr/hyprland.conf"
 
 cp "$REPO_ROOT/quickshell/snap-zones/shell.qml"      "$HOME/.config/quickshell/snap-zones/shell.qml"
 cp "$REPO_ROOT/quickshell/ubuntu-overview/shell.qml" "$HOME/.config/quickshell/ubuntu-overview/shell.qml"
@@ -253,19 +268,6 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl --user enable --now hypr-sync-colors.path >/dev/null 2>&1 || true
 fi
 log_ok "Hyprland, Quickshell & live color-sync watcher installed"
-
-# --- 6. Auto-Detect GPU & Installed Apps ---
-bash "$REPO_ROOT/scripts/detect-hardware.sh"
-
-# --- 7. Compile Native C++23 Hyprland Plugins ---
-if [[ "$SKIP_PLUGINS" == false ]]; then
-    bash "$REPO_ROOT/scripts/build-plugins.sh"
-else
-    cat > "$HOME/.config/hypr/plugins.conf" <<'EOF'
-# Native C++ plugins skipped via --skip-plugins.
-# Build anytime with: serp-ctl rebuild-plugins
-EOF
-fi
 
 # --- 8. Install GTK/Qt & Terminal Suite ---
 log_step "Installing GTK/Qt styling configs..."
@@ -311,8 +313,11 @@ if [[ "$RUN_OPTIMIZE" == true ]]; then
     bash "$REPO_ROOT/scripts/optimize-linux.sh"
 fi
 
-# Sync border colors once
+# Sync border colors & reload live Hyprland session if running
 "$HOME/.local/bin/hypr-sync-colors" >/dev/null 2>&1 || true
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
+    hyprctl reload >/dev/null 2>&1 || true
+fi
 
 echo ""
 echo -e "${C_GREEN}╔══════════════════════════════════════════════════════════════════════════╗${C_RESET}"

@@ -25,6 +25,9 @@ DNF_PKGS=(
     unzip
     hyprland
     hyprland-devel
+    mesa-libGLES-devel
+    pango-devel
+    pixman-devel
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
     quickshell
